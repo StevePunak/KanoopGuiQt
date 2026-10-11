@@ -26,7 +26,9 @@ qt_add_library(${PROJ} MANUAL_FINALIZATION ${PROJ_SOURCES})
 target_compile_options(${PROJ} PRIVATE -Wextra -Wall -Werror)
 
 set_target_properties(${PROJ} PROPERTIES VERSION "${KANOOP_QTGUI_VERSION}")
-set_target_properties(${PROJ} PROPERTIES SOVERSION 1)
+# The soname is the major version: two majors with one soname load interchangeably and break at runtime.
+string(REGEX MATCH "^[0-9]+" _soversion "${KANOOP_QTGUI_VERSION}")
+set_target_properties(${PROJ} PROPERTIES SOVERSION ${_soversion})
 
 configure_file("${CMAKE_CURRENT_SOURCE_DIR}/libKanoopQtGui.pc.in" "libKanoopQtGui.pc" @ONLY)
 
