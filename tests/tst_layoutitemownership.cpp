@@ -28,10 +28,10 @@
  * QLayoutPrivate::createWidgetItem's allocation invisible here, and both leak
  * assertions below would then hold for any implementation.
  *
- * MinGW has not been measured. The condition is therefore measured rather than
- * guarded by an #ifdef: allocationCounter_seesAllocationsMadeInsideQt reports what
- * this platform actually does, and every case that depends on it skips, naming the
- * reason, when it does not hold. Do not convert those skips into failures. A red
+ * ⚠ On MinGW the replacement crashes the process, so it is compiled only off Windows.
+ * There the counter never moves: allocationCounter_seesADroppedAllocation skips, and
+ * every case that depends on allocationCounter_seesAllocationsMadeInsideQt skips,
+ * naming the reason. Do not convert those skips into failures. A red
  * that nobody can fix is a red that stops being read, and the Windows job is the
  * one that catches missing export macros, which Linux cannot see at all.
  *
@@ -48,6 +48,8 @@ std::atomic<long long> g_liveBlocks{0};
 std::atomic<long long> g_liveBytes{0};
 
 }
+
+#ifndef Q_OS_WIN
 
 void* operator new(std::size_t size)
 {
@@ -90,6 +92,8 @@ void operator delete[](void* pointer, std::size_t size) noexcept
 {
     operator delete(pointer, size);
 }
+
+#endif
 
 namespace
 {
@@ -165,6 +169,9 @@ private slots:
      */
     void allocationCounter_seesADroppedAllocation()
     {
+#ifdef Q_OS_WIN
+        QSKIP("the allocation counter is not compiled on Windows");
+#endif
         const long long before = liveBlocks();
 
         g_controlBlock = new char[ControlLeakBytes];
