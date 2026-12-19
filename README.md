@@ -11,6 +11,13 @@ Comprehensive Qt GUI library providing extended model/view classes, custom widge
 - CMake 3.16+
 - [KanoopCommonQt](https://github.com/StevePunak/KanoopCommonQt)
 
+## Development shell
+
+`nix develop` gives the toolchain: CMake, Ninja, mold, GCC, and Qt 6 with every module the
+lta-qt-mains tree uses, Mqtt and SerialBus included. Every lta-qt-mains project has the same
+shell, so the one in any project builds the whole superproject. nixpkgs is locked to the
+revision the LTA NixOS images use, so the shell's Qt is the devices' Qt.
+
 ## Building
 
 KanoopGuiQt is typically built as part of the [meta-qt-mains](https://github.com/epcpower/meta-qt-mains) superproject. To build standalone, clone [KanoopCommonQt](https://github.com/StevePunak/KanoopCommonQt) as a sibling and use a workspace CMakeLists.txt:
